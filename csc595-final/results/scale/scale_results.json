@@ -1,0 +1,16 @@
+[
+  {
+    "rows": 10000,
+    "intake_s": 0.116,
+    "checks_s": 0.024,
+    "total_s": 0.14,
+    "findings": 13401
+  },
+  {
+    "rows": 100000,
+    "intake_s": 1.192,
+    "checks_s": 0.256,
+    "total_s": 1.448,
+    "findings": 134788
+  }
+]

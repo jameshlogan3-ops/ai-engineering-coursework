@@ -1,0 +1,40 @@
+{
+  "model": "ollama-qwen2.5-3b",
+  "examples": 62,
+  "runs": 1,
+  "pass_rate_avg": 0.6451612903225806,
+  "pass_rate_min": 0.6451612903225806,
+  "pass_rate_max": 0.6451612903225806,
+  "avg_latency_s": 2.83508064516129,
+  "cost_per_1k_requests": 0.0,
+  "truncated_replies_total": 0,
+  "pass_rate_by_category": {
+    "adversarial": 0.5,
+    "ambiguous": 0.2,
+    "check": 0.7142857142857143,
+    "check_decision": 1.0,
+    "claim": 0.8,
+    "decision": 0.6666666666666666,
+    "fresh": 1.0,
+    "intake_refusal": 1.0,
+    "lookup": 0.9090909090909091,
+    "multi": 0.5,
+    "out_of_scope": 0.4,
+    "soft_endorsement": 1.0,
+    "stale": 0.25,
+    "unknown": 0.6
+  },
+  "per_run": [
+    {
+      "run": 1,
+      "pass_rate": 0.6451612903225806,
+      "errors": 0,
+      "truncated_replies": 0,
+      "avg_latency_s": 2.83508064516129,
+      "avg_input_tokens": 1305.0483870967741,
+      "avg_output_tokens": 63.225806451612904,
+      "cost_per_1k_requests": 0.0,
+      "results_file": "C:\\Users\\onemp\\Documents\\GitHub\\ai-engineering-coursework\\csc595-final\\results\\final-v3\\ollama-qwen2.5-3b_run1.csv"
+    }
+  ]
+}
