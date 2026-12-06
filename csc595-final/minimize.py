@@ -31,10 +31,10 @@ def pseudonym(value, mapping):
     return "ID-" + hashlib.sha256(str(value).encode()).hexdigest()[:8]
 
 
-def build_payload(findings, rows, mapping=None, max_rows=MAX_ROWS):
+def build_payload(findings, rows, mapping=None, max_rows=MAX_ROWS, checks_run=None):
     mapping = load_mapping() if mapping is None else mapping
     by_id = {r.get("record_id"): r for r in rows}
-    totals = {}
+    totals = {r: 0 for r in (checks_run or [])}  # checks that ran and found nothing show 0
     for f in findings:
         totals[f["rule_id"]] = totals.get(f["rule_id"], 0) + 1
     out_rows = []

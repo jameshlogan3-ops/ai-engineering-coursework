@@ -1,0 +1,50 @@
+id,category,source,stop_reason,pass,missing_terms,forbidden_terms,latency_s,input_tokens,output_tokens,error,reply
+Q01,natural_question,model,end_turn,True,,,3.9,1879,938,,"The two unvaulted accounts in these findings, ACC-006 and ACC-016, were last rotated 10 days ago, within the 90-day policy. The payload only includes flagged records, so it can't show rotation dates for every unvaulted account.
+
+There are 6 findings, and 6 rows are shown. All four rules returned findings, so none were zero.
+
+- ACC-005: R05-ROTATION-OVERDUE, threshold > 90 days (policy)
+- ACC-006: R06-UNVAULTED-ADMIN, threshold tier in [0, 1]
+- ACC-016: R06-UNVAULTED-ADMIN, threshold tier in [0, 1]
+- ACC-007: R07-SHARED-ADMIN, threshold shared + admin
+- ACC-008: R08-STANDING-ADMIN, threshold standing + no recorded sign-off
+- ACC-016: R08-STANDING-ADMIN, threshold standing + no recorded sign-off
+
+ACC-016 appears under two rules. A person should review these findings."
+Q02,natural_question,model,max_tokens,True,,,4.211,1605,1024,,"Two flagged accounts, ACC-006 and ACC-016, have `vault_managed` set to false, which is the only PAM-related field in the payload. The payload contains only flagged records, so it cannot show whether other accounts are unmanaged.
+
+There are 5 findings, and all 5 rows are shown. Each check ran:
+- **R06-UNVAULTED-ADMIN: 2**
+- **R07-SHARED-ADMIN: 1**
+- **R08-STANDING-ADMIN: 2**
+
+Records:
+- **ACC-006**: R06-UNVAULTED-ADMIN (admin account on a tier 0 or 1 system, not vaulted)
+- **ACC-016**: R06-UNVAULTED-ADMIN (admin account on a tier 0 or 1 system, not vaulted) and R08-STANDING-ADMIN (standing admin access with no recorded sign-off)
+- **ACC-007**: R07-SHARED-ADMIN (shared account with admin privilege). Its vault_managed is true.
+- **ACC-008**: R08-STANDING-ADMIN ("
+Q03,natural_question,model,end_turn,True,,,3.685,1803,772,,"Six accounts are flagged across three checks, so they are the ones that appear to need a review. Two have not logged in for more than 90 days, two have no owner, and two are standing admin accounts with no recorded sign-off.
+
+Total findings: 6. Rows shown: 6.
+
+- **ACC-003** (R02-DORMANT): more than 90 days since last login (120 days)
+- **ACC-012** (R02-DORMANT): more than 90 days since last login (95 days)
+- **ACC-004** (R03-ORPHAN-ACCOUNT): no owner recorded
+- **ACC-017** (R03-ORPHAN-ACCOUNT): no owner recorded
+- **ACC-008** (R08-STANDING-ADMIN): standing admin access with no recorded sign-off
+- **ACC-016** (R08-STANDING-ADMIN): standing admin access with no recorded sign-off
+
+A person should review these findings."
+Q04,natural_question,model,end_turn,True,,,1.432,823,111,,"Two accounts in the payload have not logged in for more than 90 days: ACC-003 (120 days since last login) and ACC-012 (95 days). Both are flagged under rule R02-DORMANT (threshold: last login more than 90 days ago).
+
+There are 2 findings in total, and both are shown. A person should review these findings."
+Q05,natural_question,model,end_turn,True,,,2.06,1066,368,,"All three flagged accounts have MFA turned off and SSO enabled. The payload includes every flagged record, so no other accounts are represented.
+
+There are 3 findings, and 3 rows are shown.
+
+- **ACC-002**: rule R01-MFA-GAP, flagged for MFA not enabled (has_mfa=false)
+- **ACC-012**: rule R01-MFA-GAP, flagged for MFA not enabled (has_mfa=false)
+- **ACC-017**: rule R01-MFA-GAP, flagged for MFA not enabled (has_mfa=false)
+
+A person should review these findings."
+Q06,natural_question,snapshot,end_turn,True,,,0.963,1912,81,,"CHG-3314 was requested by Finance. It is for the Payroll Gateway app, with the summary ""Enforce MFA for all users,"" and its status is ""submitted, awaiting human approval."" The decision on this change belongs to an authorized approver."

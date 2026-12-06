@@ -28,10 +28,10 @@ def run_pipeline(question, data_path, model_fn=None, guard_fn=None, model_name="
         return done(answer=f"I can't map that question to a check. I can look at: {SUPPORTED}.",
                     source="unrouted", findings=[])
     findings = run_checks(rows, rule_ids=rule_ids)
-    template = explain(findings)
+    template = explain(findings, rule_ids)
     if model_fn is None or not findings:
         return done(answer=template, source="template", findings=findings)
-    payload = build_payload(findings, rows)
+    payload = build_payload(findings, rows, checks_run=rule_ids)
     sent = log_outbound(payload, model_name)  # written before anything is sent
     safe_question, q_rev = pseudonymize_text(question, rows)  # no real IDs leave
     try:

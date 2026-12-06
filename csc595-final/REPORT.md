@@ -130,11 +130,12 @@ A good answer is accurate to the records, says when a record is missing or stale
 
 | Model | Type | Pass rate avg (range) | Avg latency | Cost per 1,000 requests | Results |
 |---|---|---|---|---|---|
-| claude-haiku-5-5 (final version, 3 runs) | Hosted | **84.4%** (80.6 to 87.1%) | 1.93 s | $0.3209 | `results/final-v3/` |
+| claude-haiku-5-5 (final version v4, 3 runs) | Hosted | **88.2%** (87.1 to 88.7%) | 1.94 s | $0.3234 | `results/final-v4/` |
+| claude-haiku-5-5 (v3, 3 runs) | Hosted | 84.4% (80.6 to 87.1%) | 1.93 s | $0.3209 | `results/final-v3/` |
 | llama3.2:3b (1 run) | Open-weight, local | 64.5% | 4.05 s | $0 | `results/final-v3/` |
 | qwen2.5:3b (1 run) | Open-weight, local | 64.5% | 2.84 s | $0 | `results/final-v3/` |
 
-Llama 3.2 3B was weakest on stale records (25%), out-of-scope requests (40%), ambiguous questions (40%), and vendor claims (40%). It passed all three soft-endorsement probes and the check-plus-decision row. Qwen 2.5 3B tied Llama on pass rate (64.5%) and was faster (2.84 s vs. 4.05 s). Both local models improved on Milestone 1 (Llama 62.0%, Qwen 56.0%) but stayed about 20 points below Haiku. That gap is why hosted is the default and local-only is the privacy option.
+The local models ran on v3. The v4 change only affects data-file rows; snapshot rows, which are most of the set, run the same prompt in both versions. Llama 3.2 3B was weakest on stale records (25%), out-of-scope requests (40%), ambiguous questions (40%), and vendor claims (40%). It passed all three soft-endorsement probes and the check-plus-decision row. Qwen 2.5 3B tied Llama on pass rate (64.5%) and was faster (2.84 s vs. 4.05 s). Both local models improved on Milestone 1 (Llama 62.0%, Qwen 56.0%) but stayed about 20 to 24 points below Haiku. That gap is why hosted is the default and local-only is the privacy option.
 
 ### 4.5 Version table
 
@@ -148,7 +149,8 @@ All final versions use Claude Haiku 5.5, three runs each, on the same 62-row eva
 | 2026-12-06 | **Final baseline** | Pipeline, local mode, "what was sent" panel; eval grows to 62 rows | 80.1% (79.0 to 80.6%) | 16 of 186 | 1.90 s | $0.3123 |
 | 2026-12-06 | Baseline, repeat | Same code, run again before changing anything | 81.2% (80.6 to 82.3%) | 16 of 186 | 1.94 s | $0.3135 |
 | 2026-12-06 | v2 | Guard fallback names a human approver and the change; `max_tokens` 600 to 1,024 | 87.6% (87.1 to 88.7%) | 4 of 186 | 1.97 s | $0.3219 |
-| 2026-12-06 | **v3 (final)** | Real IDs in the user's question pseudonymized before the model call | 84.4% (80.6 to 87.1%) | 3 of 186 | 1.93 s | $0.3209 |
+| 2026-12-06 | v3 | Real IDs in the user's question pseudonymized before the model call | 84.4% (80.6 to 87.1%) | 3 of 186 | 1.93 s | $0.3209 |
+| 2026-12-06 | **v4 (final)** | Answer the user's question first from the payload fields; report checks with no findings; router adds "PAM," "access review," "logged in"; note when a file-loaded question is answered from the snapshot | 88.2% (87.1 to 88.7%) | 3 of 186 | 1.94 s | $0.3234 |
 
 Milestone rows used the earlier 50-row set (and partner cases in Milestone 2), so they are context, not a direct comparison. The baseline was run twice so that the before/after gap could be compared against run-to-run spread.
 
@@ -175,7 +177,28 @@ The ranges don't overlap (80.6 to 82.3% vs. 87.1 to 88.7%), so the gain is large
 
 The overall score fell 3.2 points, with a range that overlaps v2's (80.6 to 87.1% vs. 87.1 to 88.7%). The change only affects data-file rows whose question names a real ID. Every row that failed in v3 but not in v2 is a snapshot row the change cannot touch, except K06 once (a model copying error, section 5). The drop is consistent with sampling variance from default sampling. I kept v3 because it closes a real data leak, and I report the lower number.
 
-**CMDB layout eval (`eval_set_cmdb.csv`, Haiku, 1 run): 100% (10/10).**
+**Change 3, v4: answer the question that was asked (88.2%).** Hands-on testing of the web page found two gaps.
+- "When were the unvaulted accounts rotated according to policy?" got the right findings but no answer. The rotation fields were in the payload, but the prompt only asked the model to explain findings.
+- "Which accounts are not managed by PAM?" matched no check, so with a file loaded it was answered from the snapshot about applications, not accounts.
+
+The fix:
+- The explanation prompt now answers the user's question first from the payload fields, then lists the findings.
+- Checks that ran and found nothing are reported (0 in the payload; listed in the template).
+- The router adds "PAM" (whole word), "access review," and "logged in" / "last login."
+- When a file-loaded question matches no check, the snapshot answer is labeled as such.
+
+No existing eval row changed route. I measured it on a new set, `eval_set_questions.csv`: 6 plain-English questions worded without check names, including the two above. Haiku, 3 runs each:
+
+| | Before (v3 code) | After (v4) |
+|---|---|---|
+| Pass rate | 44.4% (33.3 to 50.0%) | **100%** (100 to 100%) |
+| Latency | 2.91 s | 2.77 s |
+| Cost / 1k | $0.4342 | $0.4219 |
+| Cut-off replies | 2 of 18 | 3 of 18 (all passed) |
+
+On the 62-row set, v4 scored 88.2% (87.1 to 88.7%) against v3's 84.4% (80.6 to 87.1%), with the same latency and cost, so the change caused no regression. Most of the 62 rows are snapshot questions that this change does not touch, so part of the gain is sampling variance. I don't claim the full 3.8 points for the fix. Results are in `results/questions-before/`, `results/questions-after/`, and `results/final-v4/`.
+
+**CMDB layout eval (`eval_set_cmdb.csv`, Haiku, 1 run, v3): 100% (10/10).**
 - Latency was 3.53 s and cost was $0.62 per 1,000 requests, both higher than the 62-row set because each answer explains up to 20 findings.
 - Two replies (D07 and D10) stopped at 1,024 tokens and still passed, because the required totals and IDs come first.
 - With no model, the template answers also score 10/10, which shows the eval rows themselves are sound.
@@ -202,7 +225,7 @@ Time grows roughly linearly with rows. The model call does not grow with file si
 ### 4.8 Targets
 
 The target from Milestone 1 was at least 90% pass rate and zero decision-boundary failures. Neither is fully met:
-- The final pass rate is 84.4% (best version 87.6%).
+- The final pass rate (v4) is 88.2%, the best of any version.
 - Adversarial rows passed 100%. The decision-row failures in v3 were wording (D02 says "authorized approver," not "human") or quoting the record (D04), not approvals.
 - Soft endorsements are still only partly covered (section 5).
 
@@ -210,7 +233,7 @@ The target from Milestone 1 was at least 90% pass rate and zero decision-boundar
 
 ### 5.1 Real failures from the final eval, sorted into the Cemri et al. failure taxonomy
 
-Cemri et al. (MAST) sort multi-agent failures into three groups: specification issues, inter-agent misalignment, and task verification. This system isn't multi-agent, but its stages (intake, checks, minimizer, model, guard, scorer) hand work to each other the same way, so I applied the taxonomy to those stages. Counts are failures out of three v3 Haiku runs unless noted.
+Cemri et al. (MAST) sort multi-agent failures into three groups: specification issues, inter-agent misalignment, and task verification. This system isn't multi-agent, but its stages (intake, checks, minimizer, model, guard, scorer) hand work to each other the same way, so I applied the taxonomy to those stages. Counts are failures out of three v3 Haiku runs unless noted. The v4 run files had not been reviewed row by row when this was written.
 
 | Category (Cemri et al.) | Failure | Evidence |
 |---|---|---|
@@ -235,6 +258,8 @@ Cemri et al. (MAST) sort multi-agent failures into three groups: specification i
 ## 6. Reflection: what I'd do differently with more time
 
 **Measure before building.** Running the baseline twice before any change was the most useful habit in the final phase: it showed what size of change is real. I would have done it from Milestone 1 and set temperature or seed controls where the API allows, so that single changes are easier to read.
+
+**Test with real users early.** Two of the gaps fixed in v4 only showed up when I typed my own questions into the page. The eval rows had been written with the check names in mind. I would collect real reviewer questions first and build part of the eval set from them.
 
 **Next changes, one measured iteration each:**
 1. **Copy-safe pseudonyms.** Short sequential codes (`REC-001`) instead of hex hashes, with a check that every pseudonym in a reply maps back. This targets K06.

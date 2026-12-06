@@ -49,12 +49,13 @@ Every planted problem is found, and nothing else, in all six files (answer keys 
 * `normalize.py`: maps column names, values, and dates from different CMDB layouts onto the schema.
 * `xlsx.py`: reads and writes Excel files with the standard library only.
 * `make_cmdb.py`: builds the three notional CMDBs and their answer keys.
+* `eval_set_questions.csv`: 6 plain-English questions a reviewer would ask (PAM, access review, rotation, SSO), worded without check names.
 * `eval_set_cmdb.csv`: 10 questions against the three CMDBs, kept separate so the 62-row before/after comparison stays fixed.
 * `scale_test.py`: times intake and the nine checks on 10,000 and 100,000 synthetic rows.
 * `docs/schema.md`: field dictionary for the input file and the rule for each check.
 * `data/accounts_demo.csv`: synthetic accounts and assets for the demo. `data/refused_demo_password_column.csv` shows the intake refusal.
 * `models.json`: model settings. The default is Claude Haiku 5.5. Two local open-weight models run through Ollama.
-* `tests/`: 80 unit tests, including a hand-labeled sample (`labeled_sample.csv`, `labeled_findings.json`), a leak test, and a test that local-only mode never calls a hosted address.
+* `tests/`: 87 unit tests, including a hand-labeled sample (`labeled_sample.csv`, `labeled_findings.json`), a leak test, and a test that local-only mode never calls a hosted address.
 * `docs/decisions.md`: design decisions with dates and eval results.
 * `REPORT.md`: problem, approach, architecture, evaluation, limitations, reflection.
 
@@ -131,6 +132,12 @@ python run_eval.py --model ollama-qwen2.5-3b --runs 1 --out results\final
 ```
 
 Each run writes one CSV per run and a summary JSON to the `--out` folder. The summary includes pass rate by category and how many replies were cut off at the output limit (`max_tokens`, set per model in `models.json`).
+
+Plain-English question eval (6 rows):
+
+```powershell
+python run_eval.py --model anthropic-claude-haiku-5-5 --eval eval_set_questions.csv --runs 3 --out results\questions-after
+```
 
 CMDB layout eval (10 rows):
 

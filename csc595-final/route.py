@@ -1,5 +1,6 @@
 """Step 3: map a question to checks. No model involved.
 Only used when a data file is loaded (see core.answer)."""
+import re
 
 # Demo questions: exact matches route first. Edit these to match your demo script.
 DEMO_QUESTIONS = [
@@ -19,6 +20,13 @@ KEYWORDS = [
     (("vault", "privileged", "admin"),
      ["R06-UNVAULTED-ADMIN", "R07-SHARED-ADMIN", "R08-STANDING-ADMIN"]),
     (("service account", "interactive"), ["R09-SERVICE-INTERACTIVE"]),
+    (("logged in", "last login", "last logon", "not logged"), ["R02-DORMANT"]),
+    (("access review", "recertif", "attestation"),
+     ["R02-DORMANT", "R03-ORPHAN-ACCOUNT", "R08-STANDING-ADMIN"]),
+]
+# Short words matched as whole words only ("pam" must not match "spam").
+WHOLE_WORDS = [
+    (("pam", "pim", "cyberark"), ["R06-UNVAULTED-ADMIN", "R07-SHARED-ADMIN", "R08-STANDING-ADMIN"]),
 ]
 
 
@@ -33,5 +41,9 @@ def route(question):
     found = []
     for words, rules in KEYWORDS:
         if any(w in q for w in words):
+            found += [r for r in rules if r not in found]
+    tokens = set(re.findall(r"[a-z0-9]+", q))
+    for words, rules in WHOLE_WORDS:
+        if tokens & set(words):
             found += [r for r in rules if r not in found]
     return found

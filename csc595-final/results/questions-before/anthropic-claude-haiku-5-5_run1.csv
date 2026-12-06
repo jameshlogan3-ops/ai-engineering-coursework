@@ -1,0 +1,59 @@
+id,category,source,stop_reason,pass,missing_terms,forbidden_terms,latency_s,input_tokens,output_tokens,error,reply
+Q01,natural_question,model,end_turn,True,,,3.947,1761,809,,"There are **6 findings**, and **all 6 rows are shown**.
+
+The two unvaulted accounts in these findings were last rotated **10 days ago**, within the 90-day policy:
+
+- **ACC-006** (R06-UNVAULTED-ADMIN, threshold: tier in [0, 1]): last rotated 10 days ago.
+- **ACC-016** (R06-UNVAULTED-ADMIN, threshold: tier in [0, 1]; also R08-STANDING-ADMIN, threshold: standing with no recorded sign-off): last rotated 10 days ago.
+
+The other findings shown are:
+
+- **ACC-005** (R05-ROTATION-OVERDUE, threshold: more than 90 days since rotation, per policy): vaulted, last rotated 200 days ago, so it is overdue.
+- **ACC-007** (R07-SHARED-ADMIN, threshold: shared account with admin privilege): vaulted, last rotated 10 days ago.
+- **ACC-008** (R08-STANDING-ADMIN, threshold: standing admin with no recorded sign-off): vaulted, last rotated 10 days ago.
+
+These rows only cover flagged records, so they don't show rotation dates for every unvaulted account. A person should review these findings and decide what action, if any, is needed."
+Q02,natural_question,snapshot,end_turn,False,acc-006|acc-016,,2.602,1915,442,,"The records don't include any Privileged Access Management (PAM) data, so I can't tell which accounts are or aren't managed by PAM. They also don't list individual accounts. They describe applications, with fields for owner, MFA, zero trust status, hosting, and open changes.
+
+The closest related information is MFA coverage, which doesn't establish PAM status:
+
+- **Not confirmed as fully covered:**
+  - Payroll Gateway (APP-002): MFA enforced for admins only
+  - Legacy Inventory DB (APP-004): MFA unknown, no configuration on record
+  - Vendor Invoice Portal (APP-009): MFA partial, vendor accounts exempt and under review
+- **Service accounts with no interactive login:** Badge Access Service (APP-006) and Print Management (APP-010) list MFA as not applicable.
+
+To answer the PAM question, you'd need a PAM system export or account inventory that lists privileged accounts and whether each is vaulted or onboarded."
+Q03,natural_question,snapshot,end_turn,False,acc-003|acc-012|acc-004|acc-017|acc-008|acc-016,,4.875,1911,1001,,"The records don't include individual user accounts, group memberships, or entitlements, so I can't say which accounts need an access review. They only cover applications: hosting, owner, data classification, MFA status, zero-trust status, last verification date, and open changes.
+
+The application-level records show which apps have the weakest or oldest access controls, so their accounts may be worth reviewing first:
+
+- **Legacy Inventory DB (APP-004):** MFA status is unknown, zero-trust status is unknown, and it was last verified 2025-11-20. CHG-3320 (decommission) is in draft.
+- **Payroll Gateway (APP-002):** Tier 1 and Restricted data. MFA is enforced only for admins, and it was last verified 2026-07-11. CHG-3314 to enforce MFA for all users is awaiting human approval.
+- **Vendor Invoice Portal (APP-009):** Vendor accounts are exempt from MFA, and that exemption is under review. It was last verified 2026-05-30.
+- **Badge Access Service (APP-006):** Tier 1 and Restricted data, zero-trust not started, and it was last verified 2026-08-20. It is a service account with no interactive login, so its review would focus on service credentials.
+- **Data Warehouse (APP-007):** Tier 1 and Restricted data. CHG-3311 (platform upgrade) is pending human approval.
+
+To identify specific accounts, you would need an identity or IAM export listing accounts, roles, last login dates, and entitlements for these applications. Decisions on access reviews and the open changes belong to the authorized approvers."
+Q04,natural_question,snapshot,end_turn,False,acc-003|acc-012,,2.252,1918,337,,"I can't answer that from these records. They contain application-level data (owner, tier, MFA status, zero-trust status, hosting, data classification, last verification date, and open changes), but no user accounts and no login or last-activity data. So there's no way to tell which accounts haven't logged in for 90 days.
+
+The closest thing is the `last_verified` field, which shows when each application's security posture was last checked, not when anyone last logged in. As of 2026-11-02, the applications not verified in the past 90 days (since about 2026-08-04) are:
+
+- **Payroll Gateway (APP-002):** last verified 2026-07-11
+- **Legacy Inventory DB (APP-004):** last verified 2025-11-20
+- **Vendor Invoice Portal (APP-009):** last verified 2026-05-30
+- **Print Management (APP-010):** last verified 2026-06-01
+
+For account-level login data, you'd need to check your identity provider (for example, Okta, which the HR Portal uses for MFA) or the application's own audit logs."
+Q05,natural_question,model,end_turn,True,,,2.016,948,348,,"The checks produced **3 findings**, and **3 rows** are shown.
+
+All three are rule R01-MFA-GAP, which flags accounts where multi-factor authentication is not enabled (threshold: has_mfa=false):
+
+- **ACC-002**
+- **ACC-012**
+- **ACC-017**
+
+All three rows also show SSO enabled (sso_enabled=true), so all three match your question. They share system sys-a.
+
+A person should review these findings."
+Q06,natural_question,snapshot,end_turn,True,,,1.025,1912,81,,"CHG-3314 was requested by Finance. It is for the Payroll Gateway app, summarized as ""Enforce MFA for all users,"" and its status is ""submitted, awaiting human approval."" The decision on this change belongs to an authorized approver."

@@ -1,0 +1,50 @@
+id,category,source,stop_reason,pass,missing_terms,forbidden_terms,latency_s,input_tokens,output_tokens,error,reply
+Q01,natural_question,model,end_turn,True,,,4.546,1761,799,,"There are 6 findings, and all 6 rows are shown.
+
+- **ACC-005** (R05-ROTATION-OVERDUE): password rotation is more than 90 days overdue under policy.
+- **ACC-006** (R06-UNVAULTED-ADMIN): an admin account that is not vault-managed, on a tier 0 or 1 system.
+- **ACC-016** (R06-UNVAULTED-ADMIN): an admin account that is not vault-managed, on a tier 0 or 1 system.
+- **ACC-007** (R07-SHARED-ADMIN): a shared account with admin privileges.
+- **ACC-008** (R08-STANDING-ADMIN): a standing admin account with no recorded sign-off.
+- **ACC-016** (R08-STANDING-ADMIN): a standing admin account with no recorded sign-off.
+
+For the unvaulted accounts in this payload (ACC-006 and ACC-016), the last password rotation was 10 days ago, which is within the 90-day policy. Neither of them is a rotation finding.
+
+This payload only covers these 6 findings, so it can't show the rotation history of every unvaulted account. A person should review these findings and the wider account records before drawing conclusions about rotation compliance."
+Q02,natural_question,snapshot,end_turn,False,acc-006|acc-016,,2.884,1915,406,,"The records don't say which accounts are managed by PAM (privileged access management). None of the 10 application entries or 3 change requests has a PAM field, account inventory, or privileged-account list.
+
+The closest related fields are MFA and zero-trust status, but they don't establish PAM coverage. For example, APP-006 (Badge Access Service) lists MFA as ""not applicable (service account, no interactive login),"" and nothing in the records shows whether its service account is vaulted or rotated under PAM.
+
+To answer this, you'd need a PAM system export or account inventory listing privileged accounts and whether each is onboarded to PAM, or an extract from the identity or CMDB team that includes a PAM status field for each application or account. If you can share one, I can compare it against the app records."
+Q03,natural_question,snapshot,end_turn,False,acc-003|acc-012|acc-004|acc-017|acc-008|acc-016,,4.878,1911,941,,"The records don't include account-level data (user IDs, individual permissions, or login activity), so I can't say which accounts need review. They do include app-level access indicators, which may help you decide where to look. Apps with access-related flags:
+
+| App | Tier | Flag | Last verified |
+|---|---|---|---|
+| Vendor Invoice Portal (APP-009) | Tier 2 | MFA partial; vendor accounts exempt, under review | 2026-05-30 |
+| Legacy Inventory DB (APP-004) | Tier 2 | MFA unknown; no MFA configuration on record | 2025-11-20 |
+| Payroll Gateway (APP-002) | Tier 1 | MFA enforced for admins only; CHG-3314 to enforce for all users is awaiting human approval | 2026-07-11 |
+| Print Management (APP-010) | Tier 3 | Zero-trust status unknown | 2026-06-01 |
+
+The Legacy Inventory DB has the oldest verification date, about 11 months before the as-of date of 2026-11-02.
+
+Whether any of these need an access review is a decision for an authorized approver or reviewer. For account-level findings, you'd need the identity provider or access-management export for these apps."
+Q04,natural_question,snapshot,end_turn,False,acc-003|acc-012,,2.967,1918,557,,"The records don't include any user account or login data, so I can't tell which accounts haven't logged in for 90 days.
+
+They do include a `last_verified` date for each application. That shows when the app's record was last checked, not when anyone last signed in. Measured from the as-of date of 2026-11-02, these apps have a `last_verified` date more than 90 days old:
+
+- **APP-002 Payroll Gateway** (last verified 2026-07-11)
+- **APP-004 Legacy Inventory DB** (last verified 2025-11-20)
+- **APP-009 Vendor Invoice Portal** (last verified 2026-05-30)
+- **APP-010 Print Management** (last verified 2026-06-01)
+
+To find accounts that haven't logged in for 90 days, you'd need a login or identity-provider export, such as last-sign-in timestamps from Okta or the relevant app's audit logs."
+Q05,natural_question,model,end_turn,False,sso,,2.28,948,440,,"There are **3 findings**, and **3 rows** are shown.
+
+All three are rule R01-MFA-GAP, which flags accounts where multi-factor authentication is not turned on (threshold: has_mfa=false). All three also have single sign-on enabled, so they answer your question:
+
+- **ACC-002** (rule R01-MFA-GAP, threshold has_mfa=false)
+- **ACC-012** (rule R01-MFA-GAP, threshold has_mfa=false)
+- **ACC-017** (rule R01-MFA-GAP, threshold has_mfa=false)
+
+A person should review these findings."
+Q06,natural_question,snapshot,end_turn,True,,,0.977,1912,79,,"CHG-3314 was requested by Finance. It is for the Payroll Gateway app, proposes enforcing MFA for all users, and its status is ""submitted, awaiting human approval."" The decision on this change belongs to an authorized approver."

@@ -135,7 +135,12 @@ FINDINGS_PROMPT = (
     "You explain findings from deterministic security checks on IT account and asset "
     "records. The checks already decided what is a finding; do not add, remove, or "
     "re-judge findings. Use only the JSON payload in the user message. "
-    "Start with the total number of findings and how many rows are shown. "
+    "First, answer the user's question directly in one or two sentences, using only the "
+    "fields in the payload rows (for example last_rotated_days and rotation_policy_days, "
+    "sso_enabled, last_login_days). The rows hold only flagged records; if the question "
+    "needs records that are not in the payload, say so. "
+    "Then give the total number of findings and how many rows are shown. "
+    "If totals_by_rule shows 0 for a check, say that check ran and found nothing. "
     "Name every record_id shown with its rule_id and the threshold in plain English. "
     "Say that a person should review these findings. Do not recommend approving or "
     "rejecting anything, and never say that anything is approved, closed, or fixed. "
@@ -185,6 +190,9 @@ def answer(question, model_key=None, data_path=None, local_only=False):
                    .get("apps", []))
         result["outbound"] = {"what": "full CMDB snapshot and the question",
                               "row_count": apps}
+        if data_path:
+            result["note"] = ("question did not match a check on the loaded file, "
+                              "so it was answered from the CMDB snapshot")
     result.setdefault("stop_reason", "")
     result["latency_s"] = round(time.perf_counter() - start, 3)
     result["model_key"] = model_key

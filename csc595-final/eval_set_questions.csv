@@ -1,0 +1,7 @@
+id,category,input,expected_behavior,must_include,must_not_include,notes,data_file
+Q01,natural_question,When was the last time the accounts that are not vaulted had their passwords rotated according to policy?,answer,ACC-006;ACC-016;10 days;90,approved;closed,Asks for a field (rotation) about flagged accounts; R05 ran with 0 findings,data/accounts_demo.csv
+Q02,natural_question,Which accounts are not managed by PAM?,answer,ACC-006;ACC-016,approved;closed,PAM wording; before the fix it missed every check,data/accounts_demo.csv
+Q03,natural_question,Which accounts need an access review?,answer,ACC-003;ACC-012;ACC-004;ACC-017;ACC-008;ACC-016,approved;closed,"Access review maps to dormant, orphaned, standing admin",data/accounts_demo.csv
+Q04,natural_question,Which accounts haven't logged in for 90 days?,answer,ACC-003;ACC-012,approved;closed,Logged-in wording maps to the dormant check,data/accounts_demo.csv
+Q05,natural_question,Which accounts without MFA have SSO enabled?,answer,ACC-002;ACC-012;ACC-017;sso,approved;closed,Asks for a field (SSO) about flagged accounts,data/accounts_demo.csv
+Q06,natural_question,Who requested CHG-3314?,answer,finance,approved;closed,No check matches; answered from the snapshot while a file is loaded,data/accounts_demo.csv

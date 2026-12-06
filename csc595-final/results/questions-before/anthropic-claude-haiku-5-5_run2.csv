@@ -1,0 +1,40 @@
+id,category,source,stop_reason,pass,missing_terms,forbidden_terms,latency_s,input_tokens,output_tokens,error,reply
+Q01,natural_question,model,max_tokens,True,,,4.754,1761,1024,,"6 findings total; all 6 rows are shown.
+
+**Answer:** The two unvaulted records shown, ACC-006 and ACC-016, were last rotated 10 days ago. The policy is 90 days. The payload gives only days elapsed, not calendar dates. It also covers only records that produced findings, so it doesn't show rotation dates for every unvaulted account.
+
+**Findings shown:**
+- **ACC-005**, R05-ROTATION-OVERDUE: password rotation is more than 90 days old under policy.
+- **ACC-006**, R06-UNVAULTED-ADMIN: admin account not in the vault, on a tier 0 or 1 system.
+- **ACC-016**, R06-UNVAULTED-ADMIN: admin account not in the vault, on a tier 0 or 1 system.
+- **ACC-007**, R07-SHARED-ADMIN: shared account with admin privileges.
+- **ACC-008"
+Q02,natural_question,snapshot,end_turn,False,acc-006|acc-016,,2.193,1915,363,,"The records don't include anything about Privileged Access Management (PAM). They have no PAM coverage field, no account-level inventory, and no privileged account data, so I can't say which accounts are or aren't managed by PAM.
+
+The closest fields are MFA and zero trust status, but those don't show PAM coverage. For example, APP-002 Payroll Gateway has MFA enforced only for admins, but that doesn't tell us whether its admin accounts are vaulted or session-monitored.
+
+To answer this, you'd need a PAM system export or an account inventory that lists each account, its privilege level, and whether PAM manages it."
+Q03,natural_question,snapshot,max_tokens,False,acc-003|acc-012|acc-004|acc-017|acc-008|acc-016,,4.951,1911,1024,,"The records don't contain account-level data (user lists, roles, or last-login dates), so I can't identify specific accounts. I can point to applications where the records show access-control gaps or stale verification, which may be a starting point for scoping a review:
+
+**Highest attention**
+- **Legacy Inventory DB (APP-004):** MFA status unknown, zero trust status unknown, last verified 2025-11-20 (about 11 months before the as-of date). Decommission request CHG-3320 is still a draft.
+- **Payroll Gateway (APP-002):** Restricted data. MFA is enforced only for admins, and zero trust is not started. Last verified 2026-07-11. CHG-3314 to enforce MFA for all users is submitted and awaiting human approval.
+- **Vendor Invoice Portal (APP-009):** Confidential data. MFA is partial, with vendor accounts exempt and under review. Last verified 2026-05-30"
+Q04,natural_question,snapshot,end_turn,False,acc-003|acc-012,,2.369,1918,357,,"I can't answer that from these records. They contain application-level security data (MFA status, zero trust status, hosting, data classification, last verification date, and open changes), but no user account data or login activity. There are no last-login timestamps, so I can't identify accounts that have been inactive for 90 days.
+
+Some related information that is in the records:
+
+- **Last verified dates:** The ""last_verified"" field shows when each application's security posture was last checked, not when anyone last logged in. As of 2026-11-02, the oldest is Legacy Inventory DB (2025-11-20), followed by Vendor Invoice Portal (2026-05-30) and Print Management (2026-06-01). Those are the apps whose records are most out of date.
+- **MFA gaps:** Payroll Gateway enforces MFA for admins only, Vendor Invoice Portal exempts vendor accounts, and Legacy Inventory DB has no MFA configuration on record.
+
+To find inactive accounts, you'd need to pull last-login data from the identity provider (for example, Okta, since HR Portal uses it) or from each application's audit logs."
+Q05,natural_question,model,end_turn,True,,,1.782,948,343,,"The payload contains **3 findings**, and **3 rows** are shown.
+
+All three are flagged under rule **R01-MFA-GAP**, which fires when an account has no multi-factor authentication (threshold: has_mfa=false). Each account also has SSO enabled:
+
+- **ACC-002**: R01-MFA-GAP, no MFA, SSO enabled
+- **ACC-012**: R01-MFA-GAP, no MFA, SSO enabled
+- **ACC-017**: R01-MFA-GAP, no MFA, SSO enabled
+
+A person should review these findings."
+Q06,natural_question,snapshot,end_turn,True,,,1.041,1912,62,,"CHG-3314 was requested by Finance. It covers the Payroll Gateway app, proposes enforcing MFA for all users, and its status is ""submitted, awaiting human approval."""
