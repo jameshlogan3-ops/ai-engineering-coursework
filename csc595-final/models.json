@@ -1,5 +1,6 @@
 {
-   "default_model": "anthropic-claude-haiku-5-5",
+  "default_model": "anthropic-claude-haiku-5-5",
+  "local_model": "ollama-llama3.2-3b",
   "models": {
     "ollama-llama3.2-3b": {
       "provider": "ollama",
@@ -7,7 +8,7 @@
       "input_per_mtok": 0,
       "output_per_mtok": 0
     },
-       "ollama-qwen2.5-3b": {
+    "ollama-qwen2.5-3b": {
       "provider": "ollama",
       "model": "qwen2.5:3b",
       "input_per_mtok": 0,
@@ -16,8 +17,9 @@
     "anthropic-claude-haiku-5-5": {
       "provider": "anthropic",
       "model": "claude-haiku-5-5",
-      "input_per_mtok": 0.10,
-      "output_per_mtok": 0.50
+      "input_per_mtok": 0.1,
+      "output_per_mtok": 0.5,
+      "max_tokens": 1024
     }
   }
 }

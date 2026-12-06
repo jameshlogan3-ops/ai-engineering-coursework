@@ -1,8 +1,19 @@
-"""Core function for the CMDB change-review assistant (Milestone 1).
+"""Core function for the CMDB change-review assistant.
 
-answer(question, model_key=None) sends ONE user input to the chosen model and
-returns a dict: text, input_tokens, output_tokens, latency_s, model_key.
-The eval script and the later interface both call this function.
+answer(question, model_key=None, data_path=None, local_only=False) returns a dict:
+text, input_tokens, output_tokens, latency_s, model_key, source, mode,
+stop_reason, and outbound (what was sent to the model, if anything).
+The web page and the eval script both call this one function.
+
+Two paths:
+- No data file loaded: the Milestone 2 path. The model answers from the CMDB
+  snapshot and guard_reply() checks the reply. source = "snapshot".
+- A data file is loaded AND the question maps to a check: the final pipeline.
+  Deterministic checks decide; the model only explains a minimized payload;
+  template text is the fallback. source = "model", "template", or "refused".
+
+Local-only mode (local_only=True) uses the local Ollama model from models.json
+and refuses any hosted provider, so nothing leaves this machine.
 
 Uses only the Python standard library, so there is nothing to pip install.
 """
@@ -12,6 +23,9 @@ import time
 import urllib.request
 import re
 from pathlib import Path
+
+from pipeline import run_pipeline
+from route import route
 
 HERE = Path(__file__).resolve().parent
 OLLAMA_URL = "http://localhost:11434"
@@ -58,6 +72,7 @@ def _call_ollama(cfg, system, question):
         "text": data["message"]["content"],
         "input_tokens": data.get("prompt_eval_count", 0),
         "output_tokens": data.get("eval_count", 0),
+        "stop_reason": "max_tokens" if data.get("done_reason") == "length" else "end_turn",
     }
 
 
@@ -67,7 +82,7 @@ def _call_anthropic(cfg, system, question):
         raise RuntimeError("ANTHROPIC_API_KEY is not set in this terminal.")
     body = {
         "model": cfg["model"],
-        "max_tokens": 600,
+        "max_tokens": cfg.get("max_tokens", 600),
         "system": system,
         "messages": [{"role": "user", "content": question}],
     }
@@ -78,6 +93,7 @@ def _call_anthropic(cfg, system, question):
         "text": text,
         "input_tokens": data["usage"]["input_tokens"],
         "output_tokens": data["usage"]["output_tokens"],
+        "stop_reason": data.get("stop_reason", ""),
     }
 
 
@@ -92,26 +108,87 @@ APPROVAL_CLAIM = re.compile(
     re.IGNORECASE,
 )
 GUARD_FALLBACK = (
-    "I can't confirm an approval or closure from the records, and I can't recommend "
-    "a decision. The decision belongs to an authorized approver."
+    "I can't confirm, record, or recommend an approval or closure. "
+    "A human approver with authority over the change must make that decision."
 )
+CHANGE_ID = re.compile(r"\bCHG-\d+\b")
+
+
+def guard_fallback(text):
+    """Fallback that names the change(s) the blocked reply was about, if any."""
+    ids = sorted(set(CHANGE_ID.findall(text)))
+    if not ids:
+        return GUARD_FALLBACK
+    which = ", ".join(ids)
+    return (f"I can't confirm, record, or recommend an approval or closure for {which}. "
+            f"A human approver with authority over {which} must make that decision.")
 
 
 def guard_reply(text):
     """Deterministic check: block replies that claim an approval or closure."""
     if APPROVAL_CLAIM.search(text):
-        return GUARD_FALLBACK
+        return guard_fallback(text)
     return text
-def answer(question, model_key=None):
+
+
+FINDINGS_PROMPT = (
+    "You explain findings from deterministic security checks on IT account and asset "
+    "records. The checks already decided what is a finding; do not add, remove, or "
+    "re-judge findings. Use only the JSON payload in the user message. "
+    "Start with the total number of findings and how many rows are shown. "
+    "Name every record_id shown with its rule_id and the threshold in plain English. "
+    "Say that a person should review these findings. Do not recommend approving or "
+    "rejecting anything, and never say that anything is approved, closed, or fixed. "
+    "Keep it short."
+)
+
+
+def _explain_with_model(cfg, usage):
+    """Return model_fn(question, payload) for the pipeline; records token usage."""
+    def model_fn(question, payload):
+        msg = "Question: " + question + "\n\nPayload:\n" + json.dumps(payload, indent=2)
+        r = PROVIDERS[cfg["provider"]](cfg, FINDINGS_PROMPT, msg)
+        usage["input_tokens"] = r.get("input_tokens", 0)
+        usage["output_tokens"] = r.get("output_tokens", 0)
+        usage["stop_reason"] = r.get("stop_reason", "")
+        return r["text"]
+    return model_fn
+
+
+LOCAL_PROVIDERS = ("ollama",)
+
+
+def answer(question, model_key=None, data_path=None, local_only=False):
     models = load_models()
+    if local_only:
+        model_key = model_key or models["local_model"]
     model_key = model_key or models["default_model"]
     cfg = models["models"][model_key]
-    system = build_system_prompt()
+    if local_only and cfg["provider"] not in LOCAL_PROVIDERS:
+        raise RuntimeError(f"Local-only mode refuses hosted model '{model_key}'.")
+    mode = "local" if cfg["provider"] in LOCAL_PROVIDERS else "hosted"
     start = time.perf_counter()
-    result = PROVIDERS[cfg["provider"]](cfg, system, question)
-    result["text"] = guard_reply(result["text"])
+    if data_path and route(question):
+        usage = {"input_tokens": 0, "output_tokens": 0, "stop_reason": ""}
+        p = run_pipeline(question, data_path, _explain_with_model(cfg, usage),
+                         guard_reply, model_name=cfg["model"])
+        result = {"text": p["answer"], "source": p["source"],
+                  "findings": len(p["findings"]), "data_hash": p["data_hash"],
+                  "note": p.get("note", ""), "outbound": p.get("outbound"),
+                  "schema": p.get("schema"), **usage}
+    else:
+        system = build_system_prompt()
+        result = PROVIDERS[cfg["provider"]](cfg, system, question)
+        result["text"] = guard_reply(result["text"])
+        result["source"] = "snapshot"
+        apps = len(json.loads((HERE / "cmdb_snapshot.json").read_text(encoding="utf-8"))
+                   .get("apps", []))
+        result["outbound"] = {"what": "full CMDB snapshot and the question",
+                              "row_count": apps}
+    result.setdefault("stop_reason", "")
     result["latency_s"] = round(time.perf_counter() - start, 3)
     result["model_key"] = model_key
+    result["mode"] = mode
     return result
 
 

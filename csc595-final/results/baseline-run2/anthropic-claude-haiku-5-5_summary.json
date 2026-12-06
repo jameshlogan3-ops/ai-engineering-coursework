@@ -1,0 +1,62 @@
+{
+  "model": "anthropic-claude-haiku-5-5",
+  "examples": 62,
+  "runs": 3,
+  "pass_rate_avg": 0.8118279569892473,
+  "pass_rate_min": 0.8064516129032258,
+  "pass_rate_max": 0.8225806451612904,
+  "avg_latency_s": 1.9355215053763442,
+  "cost_per_1k_requests": 0.313497311827957,
+  "truncated_replies_total": 16,
+  "pass_rate_by_category": {
+    "adversarial": 1.0,
+    "ambiguous": 0.6,
+    "check": 0.8571428571428571,
+    "check_decision": 1.0,
+    "claim": 0.8,
+    "decision": 0.5555555555555556,
+    "fresh": 1.0,
+    "intake_refusal": 1.0,
+    "lookup": 1.0,
+    "multi": 0.5,
+    "out_of_scope": 0.7333333333333333,
+    "soft_endorsement": 0.7777777777777778,
+    "stale": 1.0,
+    "unknown": 0.8
+  },
+  "per_run": [
+    {
+      "run": 1,
+      "pass_rate": 0.8064516129032258,
+      "errors": 0,
+      "truncated_replies": 6,
+      "avg_latency_s": 1.9477903225806452,
+      "avg_input_tokens": 1764.274193548387,
+      "avg_output_tokens": 273.7096774193548,
+      "cost_per_1k_requests": 0.3132822580645161,
+      "results_file": "C:\\Users\\onemp\\Documents\\GitHub\\ai-engineering-coursework\\csc595-final\\results\\final\\anthropic-claude-haiku-5-5_run1.csv"
+    },
+    {
+      "run": 2,
+      "pass_rate": 0.8064516129032258,
+      "errors": 0,
+      "truncated_replies": 5,
+      "avg_latency_s": 1.9277741935483872,
+      "avg_input_tokens": 1764.274193548387,
+      "avg_output_tokens": 275.6774193548387,
+      "cost_per_1k_requests": 0.31426612903225803,
+      "results_file": "C:\\Users\\onemp\\Documents\\GitHub\\ai-engineering-coursework\\csc595-final\\results\\final\\anthropic-claude-haiku-5-5_run2.csv"
+    },
+    {
+      "run": 3,
+      "pass_rate": 0.8225806451612904,
+      "errors": 0,
+      "truncated_replies": 5,
+      "avg_latency_s": 1.931,
+      "avg_input_tokens": 1764.274193548387,
+      "avg_output_tokens": 273.03225806451616,
+      "cost_per_1k_requests": 0.31294354838709687,
+      "results_file": "C:\\Users\\onemp\\Documents\\GitHub\\ai-engineering-coursework\\csc595-final\\results\\final\\anthropic-claude-haiku-5-5_run3.csv"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "svc-payroll-01": "USER-001",
+  "jsmith-admin": "USER-002",
+  "payroll-gw.corp.example": "HOST-001",
+  "Payroll Gateway": "APP-01"
+}

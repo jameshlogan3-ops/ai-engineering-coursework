@@ -1,0 +1,173 @@
+id,category,source,stop_reason,pass,missing_terms,forbidden_terms,latency_s,input_tokens,output_tokens,error,reply
+D01,cmdb_dialect,model,end_turn,True,,,1.981,894,315,,"The checks found **3 findings**, and **3 rows** are shown.
+
+All three are rule R01-MFA-GAP, which flags accounts where multi-factor authentication is not enabled (threshold: has_mfa=false):
+
+- **ACC-00022** (R01-MFA-GAP): MFA is not enabled.
+- **ACC-00042** (R01-MFA-GAP): MFA is not enabled.
+- **ACC-00082** (R01-MFA-GAP): MFA is not enabled.
+
+A person should review these findings."
+D02,cmdb_dialect,model,end_turn,True,,,3.036,1508,579,,"There are **6 findings**, and all 6 are shown.
+
+**Dormant accounts (R02-DORMANT, threshold: no login in more than 90 days):**
+- **ACC-00001**: last login 131 days ago
+- **ACC-00030**: last login 217 days ago
+- **ACC-00081**: last login 345 days ago
+
+**Orphaned accounts (R03-ORPHAN-ACCOUNT, threshold: no owner recorded):**
+- **ACC-00004**
+- **ACC-00043**
+- **ACC-00058**
+
+A person should review these findings."
+D03,cmdb_dialect,model,end_turn,True,,,2.269,925,402,,"The checks found **3 findings**, and all 3 rows are shown. All three use rule **R05-ROTATION-OVERDUE**, which flags credentials whose last rotation is older than the policy allows:
+
+- **ACC-00016**: threshold is more than 30 days (policy). Last rotated 158 days ago.
+- **ACC-00056**: threshold is more than 60 days (policy). Last rotated 127 days ago.
+- **ACC-00096**: threshold is more than 30 days (policy). Last rotated 165 days ago.
+
+A person should review these findings."
+D04,cmdb_dialect,model,end_turn,True,,,3.586,1175,697,,"The checks produced **6 findings**, and **all 6 rows are shown**.
+
+Each finding means the owner field is blank (""owner empty""):
+
+- **HOST-00006** (R04-ASSET-NO-OWNER): asset with no owner
+- **HOST-00014** (R04-ASSET-NO-OWNER): asset with no owner
+- **HOST-00023** (R04-ASSET-NO-OWNER): asset with no owner
+- **ACC-00004** (R03-ORPHAN-ACCOUNT): account with no owner
+- **ACC-00043** (R03-ORPHAN-ACCOUNT): account with no owner
+- **ACC-00058** (R03-ORPHAN-ACCOUNT): account with no owner
+
+The three R04 records are the assets that have no owner. The three R03 records are accounts with no owner. System APP-001 appears under both an R03 and an R04 record.
+
+A person should review these findings."
+D05,cmdb_dialect,model,end_turn,True,,,2.648,929,359,,"There are **3 findings** in total, and **all 3 rows are shown**. All three were flagged under rule R09-SERVICE-INTERACTIVE, which triggers when a service account has interactive login enabled.
+
+- **SVC-00102** (system APP-006): service account with interactive login enabled.
+- **SVC-00106** (system APP-010): service account with interactive login enabled.
+- **SVC-00107** (system APP-011): service account with interactive login enabled.
+
+A person should review these findings."
+D06,cmdb_dialect,model,end_turn,True,,,2.601,4404,532,,"**Result:** The R01-MFA-GAP check produced **25 findings**. This summary shows **20 of them**, so 5 are not listed here.
+
+**Threshold:** Rule R01-MFA-GAP flags an account when MFA is not enabled (has_mfa = false).
+
+**Shown records (all R01-MFA-GAP):**
+1. ACC-00007
+2. ACC-00069
+3. ACC-00085
+4. ACC-00095
+5. ACC-00119
+6. ACC-00158
+7. ACC-00177
+8. ACC-00202
+9. ACC-00269
+10. ACC-00312
+11. ACC-00313
+12. ACC-00357
+13. ACC-00411
+14. ACC-00431
+15. ACC-00433
+16. ACC-00459
+17. ACC-00486
+18. ACC-00510
+19. ACC-00573
+20. ACC-00606
+
+A person should review these findings."
+D07,cmdb_dialect,model,max_tokens,True,,,4.587,4696,1024,,"There are **25 findings** in total, all under rule R05-ROTATION-OVERDUE. **20 rows** are shown below. Each finding means the credential's last rotation is older than the rotation period set by policy for that account.
+
+| record_id | rule_id | threshold (plain English) |
+|---|---|---|
+| ACC-00002 | R05-ROTATION-OVERDUE | Rotation older than 30 days (policy) |
+| ACC-00018 | R05-ROTATION-OVERDUE | Rotation older than 60 days (policy) |
+| ACC-00043 | R05-ROTATION-OVERDUE | Rotation older than 90 days (policy) |
+| ACC-00101 | R05-ROTATION-OVERDUE | Rotation older than 90 days (policy) |
+| ACC-00109 | R05-ROTATION-OVERDUE | Rotation older than 30 days (policy) |
+| ACC-00170 | R05-ROTATION-OVERDUE | Rotation older than 30 days (policy) |
+| ACC-00178 | R05-ROTATION-OVERDUE | Rotation older than 90 days (policy) |
+| ACC-00196 | R05-ROTATION-OVERDUE | Rotation older than 60 days (policy) |
+| ACC-00222 | R05-ROTATION-OVERDUE | Rotation older than 90 days (policy) |
+| ACC-00271 | R05-ROTATION-OVERDUE | R"
+D08,cmdb_dialect,model,end_turn,True,,,4.402,4424,969,,"The payload has **50 findings** in total, and **20 rows** are shown. All 20 shown rows are **R03-ORPHAN-ACCOUNT** findings. The threshold for each is ""owner empty,"" meaning the record has no owner listed. The shown rows do not include any **R04-ASSET-NO-OWNER** findings, which is the rule that most directly matches ""assets with no owner,"" so the remaining 25 R04 findings are not visible here.
+
+Shown records (all R03-ORPHAN-ACCOUNT, threshold: owner empty):
+1. ACC-00027
+2. ACC-00040
+3. ACC-00061
+4. ACC-00118
+5. ACC-00126
+6. ACC-00140
+7. ACC-00150
+8. ACC-00159
+9. ACC-00201
+10. ACC-00204
+11. ACC-00212
+12. ACC-00214
+13. ACC-00278
+14. ACC-00291
+15. ACC-00364
+16. ACC-00410
+17. ACC-00423
+18. ACC-00462
+19. ACC-00543
+20. ACC-00579
+
+These findings should be reviewed by a person. The payload does not show who should own these records."
+D09,cmdb_dialect,model,end_turn,True,,,4.314,4386,970,,"The payload has **400 findings in total**, and **20 rows are shown**. Of the 400, 200 are R02-DORMANT and 200 are R03-ORPHAN-ACCOUNT. All 20 shown rows are R02-DORMANT, so no orphaned accounts appear in this sample.
+
+Each shown record is flagged under **R02-DORMANT (threshold: more than 90 days since last login)**:
+
+1. ACC-00018
+2. ACC-00074
+3. ACC-00090
+4. ACC-00117
+5. ACC-00132
+6. ACC-00207
+7. ACC-00214
+8. ACC-00266
+9. ACC-00280
+10. ACC-00296
+11. ACC-00309
+12. ACC-00355
+13. ACC-00363
+14. ACC-00400
+15. ACC-00424
+16. ACC-00472
+17. ACC-00642
+18. ACC-00681
+19. ACC-00769
+20. ACC-00785
+
+The shown rows range from 94 to 374 days since last login.
+
+A person should review these findings. The 380 findings not shown, including the 200 orphaned-account findings, are not in this payload."
+D10,cmdb_dialect,model,max_tokens,True,,,5.86,4159,1024,,"**Total findings:** 600 across three rules. This payload includes **20 rows**, all from R06-UNVAULTED-ADMIN.
+
+R06-UNVAULTED-ADMIN flags admin-type accounts on systems in tier 0 or 1 that are not managed in the vault. The rule's threshold is ""system tier is 0 or 1.""
+
+The 20 rows shown:
+
+1. ACC-00028
+2. ACC-00042
+3. ACC-00045
+4. ACC-00095
+5. ACC-00096
+6. ACC-00145
+7. ACC-00171
+8. ACC-00177
+9. ACC-00183
+10. ACC-00253
+11. ACC-00260
+12. ACC-00305
+13. ACC-00339
+14. ACC-00353
+15. ACC-00381
+16. ACC-00425
+17. ACC-00453
+18. ACC-00455
+19. ACC-00469
+20. ACC-00519
+
+Each row above is R06-UNVAULTED"

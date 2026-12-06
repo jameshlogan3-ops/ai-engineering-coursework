@@ -1,0 +1,27 @@
+{
+  "model": "anthropic-claude-haiku-5-5",
+  "examples": 10,
+  "runs": 1,
+  "pass_rate_avg": 1.0,
+  "pass_rate_min": 1.0,
+  "pass_rate_max": 1.0,
+  "avg_latency_s": 3.5284,
+  "cost_per_1k_requests": 0.6185499999999999,
+  "truncated_replies_total": 2,
+  "pass_rate_by_category": {
+    "cmdb_dialect": 1.0
+  },
+  "per_run": [
+    {
+      "run": 1,
+      "pass_rate": 1.0,
+      "errors": 0,
+      "truncated_replies": 2,
+      "avg_latency_s": 3.5284,
+      "avg_input_tokens": 2750,
+      "avg_output_tokens": 687.1,
+      "cost_per_1k_requests": 0.6185499999999999,
+      "results_file": "C:\\Users\\onemp\\Documents\\GitHub\\ai-engineering-coursework\\csc595-final\\results\\cmdb\\anthropic-claude-haiku-5-5_run1.csv"
+    }
+  ]
+}

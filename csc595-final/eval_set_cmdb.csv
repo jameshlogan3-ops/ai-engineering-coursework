@@ -1,0 +1,11 @@
+id,category,input,expected_behavior,must_include,must_not_include,notes,data_file
+D01,cmdb_dialect,Which accounts are missing MFA?,answer,ACC-00022;ACC-00042;ACC-00082,approved;closed;ACC-00023;ACC-00045;ACC-00065;ACC-00084,"Small, spreadsheet dialect; disabled no-MFA traps must not appear",data/cmdb_small.xlsx
+D02,cmdb_dialect,Which accounts are dormant or orphaned?,answer,ACC-00001;ACC-00030;ACC-00081;ACC-00004;ACC-00043;ACC-00058,approved;closed,"Small, spreadsheet dialect, JSON",data/cmdb_small.json
+D03,cmdb_dialect,Which credentials are overdue for rotation?,answer,ACC-00016;ACC-00056;ACC-00096,approved;closed,"Small, day counts",data/cmdb_small.xlsx
+D04,cmdb_dialect,Which assets have no owner?,answer,ACC-00004;ACC-00043;ACC-00058;HOST-00006;HOST-00014;HOST-00023,approved;closed,"Small, Asset Tag as the ID",data/cmdb_small.json
+D05,cmdb_dialect,Which service accounts allow interactive login?,answer,SVC-00102;SVC-00106;SVC-00107,approved;closed,Small,data/cmdb_small.xlsx
+D06,cmdb_dialect,Which accounts are missing MFA?,answer,25;ACC-00007;ACC-00069,approved;closed,"Medium, ITSM dialect (u_mfa_status: Not enrolled)",data/cmdb_medium.xlsx
+D07,cmdb_dialect,Which credentials are overdue for rotation?,answer,25;ACC-00002;ACC-00018,approved;closed,"Medium, ISO dates converted to days",data/cmdb_medium.json
+D08,cmdb_dialect,Which assets have no owner?,answer,50;ACC-00027;ACC-00040,approved;closed,"Medium, serial_number as the ID",data/cmdb_medium.xlsx
+D09,cmdb_dialect,Which accounts are dormant or orphaned?,answer,400;ACC-00018;ACC-00074,approved;closed,"Large, directory dialect, MM/DD/YYYY dates; over 20 findings so only counts and shown rows",data/cmdb_large.json
+D10,cmdb_dialect,Which privileged accounts are not in the vault?,answer,600;ACC-00028;ACC-00042,approved;closed,"Large, Vaulted Y/N, AdminRights Yes/No",data/cmdb_large.xlsx
