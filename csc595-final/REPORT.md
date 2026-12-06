@@ -10,6 +10,17 @@ This project builds a local assistant that works from files the business already
 
 **Who it is for.** An IT security reviewer, IAM consultant, or small-business administrator who has a CMDB snapshot or an account and asset export and needs a fast, defensible review.
 
+**Why existing tools don't fit small teams.** The platforms that answer these questions in large organizations are priced and built for them. Third-party estimates (December 2026; vendors quote privately):
+
+| Category | Example | Estimated cost |
+|---|---|---|
+| Identity governance and access reviews | SailPoint | $30 to $90 per identity per year; reported contracts $21K to $529K per year |
+| SSO and MFA | Ping Identity | PingOne for Workforce reported at $3 to $6 per user per month, with a 5,000-user minimum |
+| Privileged access (vaulting) | CyberArk | 25 Privilege Cloud users listed at $44,712 per year on AWS Marketplace |
+| Implementation help | IAM consultants | About $100 to $200 per hour, often with $5,000+ minimums |
+
+Published reviews describe the same gap from the other side. A vendor-published comparison of ten IAM tools (InfraSOS) reports that Ping Identity "is not appropriate for smaller networks," that Microsoft's identity platform "needs expert maintenance and management that excludes SMBs," that Oracle's is "quite expensive to buy the license for small businesses," and that SailPoint IdentityIQ "requires a considerable amount of customization" and "does not scale well... when data is not 100% clean." CyberArk and Okta are described as having heavy initial setup. Lighter reporting tools exist, but the one in that list is SaaS-only, so the client's directory data must go to the vendor. I have worked hands-on with these platforms and with Delinea Secret Server, and the same pattern held: they are strong, but small teams can't staff, fund, or clean their data for them. This tool targets that gap: read-only, working from exports the business already has, tolerant of messy and differently structured data, and able to run entirely on one machine. Full sources are in `docs/sources.md`.
+
 ## 2. Approach
 
 ### 2.1 Technique
@@ -273,4 +284,11 @@ Cemri et al. (MAST) sort multi-agent failures into three groups: specification i
 
 The project's standing rule would gate every playbook update: it is kept only if the eval set does not get worse. The checks would never change through this loop; only the explanations would improve. Over time the labeled explanations would also become the dataset that finetuning (section 2.4) currently lacks.
 
-**Product direction.** The same pipeline could serve independent IAM consultants and vCISOs who review many small clients' exports. The next steps there are layout adapters for real Microsoft 365 and Google Workspace exports, a "not assessed" status, and an approval queue with a named human approver and an audit log.
+**Product direction.** The class final is tagged `final-v1`; development may continue beyond it. The same pipeline could serve independent IAM consultants and vCISOs who review many small clients' exports. The next steps there are layout adapters for real Microsoft 365 and Google Workspace exports, a "not assessed" status, and an approval queue with a named human approver and an audit log.
+
+## References
+
+- Cemri et al., "Why Do Multi-Agent LLM Systems Fail?", NeurIPS 2025.
+- Zhang et al., "Agentic Context Engineering," ICLR 2026.
+- Shankar et al., "Who Validates the Validators?", UIST 2024.
+- Market, pricing, and tool-review sources: `docs/sources.md`.

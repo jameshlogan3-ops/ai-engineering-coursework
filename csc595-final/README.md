@@ -4,6 +4,8 @@
 
 Small businesses often can't afford enterprise tools such as ServiceNow, but they still need to know which systems are protected, which accounts are risky, who approves changes, and whether their security controls are current. This project is a lightweight, local assessment assistant that works from files the business already has: a CMDB snapshot and account or asset exports. ServiceNow is cited only as the commercial benchmark this work is compared against.
 
+Enterprise IAM platforms such as SailPoint, Ping Identity, and CyberArk are priced and built for large organizations: reported contracts run from tens to hundreds of thousands of dollars a year, and published reviews describe them as needing heavy setup, customization, or expert staff. This tool covers the assessment those platforms would provide, read-only, from exports, and optionally entirely on one machine. Sources: `docs/sources.md`.
+
 ## What it does (final version)
 
 **Ask about the CMDB snapshot (Milestone 2 path)**
@@ -56,6 +58,7 @@ Every planted problem is found, and nothing else, in all six files (answer keys 
 * `data/accounts_demo.csv`: synthetic accounts and assets for the demo. `data/refused_demo_password_column.csv` shows the intake refusal.
 * `models.json`: model settings. The default is Claude Haiku 5.5. Two local open-weight models run through Ollama.
 * `tests/`: 87 unit tests, including a hand-labeled sample (`labeled_sample.csv`, `labeled_findings.json`), a leak test, and a test that local-only mode never calls a hosted address.
+* `docs/sources.md`: pricing, tool-review, and reading sources behind the market statements.
 * `docs/decisions.md`: design decisions with dates and eval results.
 * `REPORT.md`: problem, approach, architecture, evaluation, limitations, reflection.
 
